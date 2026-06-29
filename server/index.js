@@ -1,6 +1,8 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
+const fs = require('fs');
 const { runAnalysis } = require('./agent');
 
 const app = express();
@@ -32,5 +34,14 @@ app.get('/api/analyse', async (req, res) => {
     res.end();
   }
 });
+
+// Serve React build in production
+const clientBuild = path.join(__dirname, '..', 'client', 'build');
+if (fs.existsSync(clientBuild)) {
+  app.use(express.static(clientBuild));
+  app.get('*', (req, res) =>
+    res.sendFile(path.join(clientBuild, 'index.html'))
+  );
+}
 
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
